@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# todolist-dapp
 
-## Getting Started
+**English** · [Türkçe](README.tr.md)
 
-First, run the development server:
+Frontend for an on-chain to-do list on Ethereum Sepolia — Next.js, ethers.js, MetaMask.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> **Status:** Archived. Experiment from 2024, kept for reference; no longer maintained.
+
+I wrote this in March 2024. Tasks are stored in a smart contract on Sepolia; the page connects MetaMask, switches it to Sepolia, loads the tasks with `getTasks()` and updates the list from contract events instead of reloading. The UI text is in Turkish.
+
+**The contract source is not in this repo.** Only its address and ABI are in `src/utils/contractInfo.js`. The contract at `0x1132e127eA13a1B679FDEC2E0DfF61CBBCf06CdF` is still on Sepolia (checked in December 2026); its functions are `createTask`, `editContent`, `toggleCompleted`, `getTask` and `getTasks`, and its events `TaskCreated`, `TaskContentEdited` and `TaskStatusToggled`.
+
+## Features
+
+- Connect MetaMask; switches to Sepolia or adds it
+- Add a task, edit its text, mark it done or not done
+- Filter: to do / done / all
+- The list updates from contract events (`useContractEvent` hook), only for the connected address
+
+## Branches
+
+- `main` — the Sepolia version described here.
+- `quai` — the same frontend ported to Quai Network's Colosseum testnet with the Pelagus wallet (`quais` 0.1, `quais-polling` to wait for receipts). Its live preview on Netlify and the Colosseum RPC endpoints are no longer online.
+
+## Tech stack
+
+- Next.js 14.1.3 (App Router), React 18
+- ethers 6.11
+- Tailwind CSS 3.3
+
+## Project structure
+
+```text
+src/app/page.js                 task list, filters and input
+src/context/EthereumContext.js  wallet connection and network switch
+src/hooks/useContractEvent.js   subscribes to contract events
+src/components/                 Header (network status and switch), Item (edit), CheckBox (toggle), Button, Loading
+src/utils/contractInfo.js       contract address and ABI
+next.config.mjs                 network settings (Sepolia; a local Ganache block is commented out)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Running locally
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Open http://localhost:3000 in a browser with MetaMask; adding or changing tasks needs a little Sepolia ETH for gas.
 
-## Learn More
+> Written for Next.js 14 and ethers 6 in 2024; it will likely need updates to run on current versions.
 
-To learn more about Next.js, take a look at the following resources:
+## Related projects
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- [quai-dapp-boilerplate](https://github.com/furkancelik/quai-dapp-boilerplate) — Quai Network starter I made two months later
+- [gmover-dapps](https://github.com/furkancelik/gmover-dapps) — later and larger dApp built on the same wallet context and event hook
